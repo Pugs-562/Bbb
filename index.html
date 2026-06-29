@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearLedger AI | The AI Accountant for Freelancers</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#080E1A',
+                        card: '#0c1524',
+                        teal: '#00D4B8',
+                        gold: '#F0A500',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #080E1A;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        ::selection {
+            background-color: #00D4B8;
+            color: #080E1A;
+        }
+
+        /* The Transaction River 2.0 - Cinematic Easing */
+        @keyframes riverGlide {
+            0% { transform: translate(-150px, 0) scale(0.95); opacity: 0; filter: blur(4px); }
+            15% { transform: translate(40px, 0) scale(1); opacity: 1; filter: blur(0px); }
+            30% { transform: translate(40px, 0) scale(1); opacity: 1; }
+            45% { transform: translate(40px, -45px) scale(1.02); opacity: 1; box-shadow: 0 10px 25px -5px rgba(0, 212, 184, 0.15); }
+            60% { transform: translate(40px, -45px) scale(1.02); opacity: 1; }
+            75% { transform: translate(250px, -45px) scale(0.95); opacity: 0; filter: blur(4px); }
+            100% { transform: translate(250px, -45px) scale(0.95); opacity: 0; }
+        }
+
+        @keyframes badgePop {
+            0%, 25% { opacity: 0; transform: scale(0.8) translateY(10px); }
+            35%, 65% { opacity: 1; transform: scale(1) translateY(0); }
+            70%, 100% { opacity: 0; transform: scale(0.9) translateY(-5px); }
+        }
+
+        .animate-river {
+            animation: riverGlide 12s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+            will-change: transform, opacity, filter;
+        }
+
+        .animate-badge {
+            animation: badgePop 12s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+            will-change: transform, opacity;
+        }
+
+        /* Glassmorphism gradient masks for the river container */
+        .river-container {
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        /* Scroll Reveal Utility Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="fixed top-0 w-full z-50 bg-navy/80 backdrop-blur-xl border-b border-slate-800/50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <svg class="text-teal w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5m-9 0h9m-9 0a2 2 0 100-4h9m-9 0a2 2 0 110 4"></path></svg>
+                <span class="font-display font-bold text-xl text-white tracking-tight">ClearLedger<span class="text-teal">.ai</span></span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#how-it-works" class="hover:text-white transition-colors">How it Works</a>
+                <a href="#pricing" class="hover:text-white transition-colors">Pricing</a>
+                <a href="#waitlist" class="bg-teal text-navy px-5 py-2.5 rounded-lg hover:bg-teal/90 transition-all shadow-[0_0_15px_rgba(0,212,184,0.3)] hover:shadow-[0_0_25px_rgba(0,212,184,0.5)] font-bold">
+                    Join Waitlist
+                </a>
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden text-slate-300 p-2">
+                <svg id="menu-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-card border-b border-slate-800">
+            <div class="px-4 pt-2 pb-6 space-y-4 flex flex-col">
+                <a href="#features" class="block text-slate-300 font-medium py-2">Features</a>
+                <a href="#how-it-works" class="block text-slate-300 font-medium py-2">How it Works</a>
+                <a href="#pricing" class="block text-slate-300 font-medium py-2">Pricing</a>
+                <a href="#waitlist" class="block text-center bg-teal text-navy px-4 py-3 rounded-lg font-bold w-full mt-4">Join Waitlist</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16 overflow-hidden">
+        <div class="flex-1 space-y-8 z-10 reveal">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-medium text-slate-300 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-teal animate-pulse"></span>
+                Beta launching in 2026
+            </div>
+            <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.05] tracking-tight">
+                Your bank feed.<br/>Scanned. Categorized.<br/><span class="text-teal drop-shadow-[0_0_15px_rgba(0,212,184,0.3)]">Tax-ready.</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-400 max-w-xl leading-relaxed">
+                ClearLedger AI connects to your accounts, sorts every transaction, and tells you exactly how much to set aside every time you get paid. No spreadsheets. No surprises. No accountant bill.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <a href="#waitlist" class="flex items-center justify-center gap-2 bg-teal text-navy px-8 py-4 rounded-xl font-bold text-lg hover:bg-teal/90 transition-all shadow-[0_0_20px_rgba(0,212,184,0.3)] hover:shadow-[0_0_35px_rgba(0,212,184,0.5)]">
+                    Get Early Access 
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </a>
+            </div>
+        </div>
+        
+        <div class="flex-1 w-full max-w-2xl reveal" style="transition-delay: 200ms;">
+            <div class="relative w-full h-[340px] bg-card/80 backdrop-blur-2xl rounded-2xl border border-slate-700/50 overflow-hidden flex flex-col justify-center p-6 shadow-2xl shadow-teal/10">
+                <div class="absolute top-5 left-5 text-[10px] font-mono text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Live Sync: Bank Feed
+                </div>
+                
+                <div class="river-container relative w-full h-full mt-8">
+                    <div class="animate-river absolute top-1/2 left-0 -mt-8 flex items-center gap-4 bg-navy border border-slate-700/80 px-4 py-3.5 rounded-xl w-[260px] opacity-0 backdrop-blur-md" style="animation-delay: 0s;">
+                        <div class="w-2.5 h-2.5 rounded-full bg-teal shadow-[0_0_8px_#00D4B8]"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-white">Stripe Payout</p>
+                            <p class="text-xs font-mono text-slate-400 mt-0.5">+£2,400.00</p>
+                        </div>
+                        <div class="animate-badge text-[10px] font-bold px-2 py-1 rounded bg-teal/20 text-teal border border-teal/30 uppercase tracking-wider opacity-0" style="animation-delay: 0s;">
+                            Income
+                        </div>
+                    </div>
+
+                    <div class="animate-river absolute top-1/2 left-0 -mt-8 flex items-center gap-4 bg-navy border border-slate-700/80 px-4 py-3.5 rounded-xl w-[260px] opacity-0 backdrop-blur-md" style="animation-delay: 2.4s;">
+                        <div class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-white">Adobe Cloud</p>
+                            <p class="text-xs font-mono text-slate-400 mt-0.5">-£49.99</p>
+                        </div>
+                        <div class="animate-badge text-[10px] font-bold px-2 py-1 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 uppercase tracking-wider opacity-0" style="animation-delay: 2.4s;">
+                            Software
+                        </div>
+                    </div>
+
+                    <div class="animate-river absolute top-1/2 left-0 -mt-8 flex items-center gap-4 bg-navy border border-slate-700/80 px-4 py-3.5 rounded-xl w-[260px] opacity-0 backdrop-blur-md" style="animation-delay: 4.8s;">
+                        <div class="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-[0_0_8px_#a855f7]"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-white">WeWork London</p>
+                            <p class="text-xs font-mono text-slate-400 mt-0.5">-£350.00</p>
+                        </div>
+                        <div class="animate-badge text-[10px] font-bold px-2 py-1 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 uppercase tracking-wider opacity-0" style="animation-delay: 4.8s;">
+                            Office
+                        </div>
+                    </div>
+
+                    <div class="animate-river absolute top-1/2 left-0 -mt-8 flex items-center gap-4 bg-navy border border-slate-700/80 px-4 py-3.5 rounded-xl w-[260px] opacity-0 backdrop-blur-md" style="animation-delay: 7.2s;">
+                        <div class="w-2.5 h-2.5 rounded-full bg-gray-400"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-white">Uber Eats</p>
+                            <p class="text-xs font-mono text-slate-400 mt-0.5">-£24.50</p>
+                        </div>
+                        <div class="animate-badge text-[10px] font-bold px-2 py-1 rounded bg-gray-500/20 text-gray-300 border border-gray-500/30 uppercase tracking-wider opacity-0" style="animation-delay: 7.2s;">
+                            Personal
+                        </div>
+                    </div>
+
+                    <div class="animate-river absolute top-1/2 left-0 -mt-8 flex items-center gap-4 bg-navy border border-gold/50 px-4 py-3.5 rounded-xl w-[260px] opacity-0 backdrop-blur-md shadow-[0_0_20px_rgba(240,165,0,0.1)]" style="animation-delay: 9.6s;">
+                        <div class="w-2.5 h-2.5 rounded-full bg-gold shadow-[0_0_8px_#F0A500]"></div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-white">Unknown ATM</p>
+                            <p class="text-xs font-mono text-slate-400 mt-0.5">-£500.00</p>
+                        </div>
+                        <div class="animate-badge text-[10px] font-bold px-2 py-1 rounded bg-gold/20 text-gold border border-gold/50 uppercase tracking-wider opacity-0" style="animation-delay: 9.6s;">
+                            Flagged
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="absolute bottom-5 right-5 bg-navy/90 backdrop-blur-lg border border-teal/40 px-5 py-3 rounded-xl flex items-center gap-4 shadow-lg shadow-teal/10">
+                    <div class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-teal"></span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Tax Reserve</p>
+                        <p class="text-lg font-mono text-teal font-bold leading-tight">£342.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="border-y border-slate-800 bg-card reveal">
+        <div class="max-w-7xl mx-auto px-4 py-16 grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+            <div class="text-center px-4">
+                <h3 class="font-display text-4xl md:text-5xl font-bold text-gold mb-3 drop-shadow-[0_0_10px_rgba(240,165,0,0.3)]">73%</h3>
+                <p class="text-slate-400 text-sm font-medium">Of freelancers have been surprised by a tax bill they couldn't pay.</p>
+            </div>
+            <div class="text-center px-4 pt-8 md:pt-0">
+                <h3 class="font-display text-4xl md:text-5xl font-bold text-white mb-3">£6,200</h3>
+                <p class="text-slate-400 text-sm font-medium">Average tax debt carried by self-employed workers.</p>
+            </div>
+            <div class="text-center px-4 pt-8 md:pt-0">
+                <h3 class="font-display text-4xl md:text-5xl font-bold text-white mb-3">11 hrs</h3>
+                <p class="text-slate-400 text-sm font-medium">Average time spent per month on manual bookkeeping.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-3xl md:text-5xl font-bold text-white mb-6">Every financial job you hate. Handled.</h2>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto">ClearLedger fixes the freelance tax trap automatically. We see your money the second it moves.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-card border border-slate-800 p-8 rounded-2xl hover:border-teal/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,212,184,0.05)] group reveal">
+                <div class="mb-6 bg-navy w-14 h-14 rounded-xl flex items-center justify-center border border-slate-700 group-hover:border-teal/50 group-hover:shadow-[0_0_15px_rgba(0,212,184,0.2)] transition-all">
+                    <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-display font-bold text-white mb-3">Intelligent Bank Scanning</h3>
+                <p class="text-slate-400 leading-relaxed text-base">AI connects to your accounts via Open Banking. Every transaction is ingested the moment it clears. Multi-currency supported.</p>
+            </div>
+            <div class="bg-card border border-slate-800 p-8 rounded-2xl hover:border-teal/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,212,184,0.05)] group reveal" style="transition-delay: 100ms;">
+                <div class="mb-6 bg-navy w-14 h-14 rounded-xl flex items-center justify-center border border-slate-700 group-hover:border-teal/50 group-hover:shadow-[0_0_15px_rgba(0,212,184,0.2)] transition-all">
+                    <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-display font-bold text-white mb-3">Tax Category Auto-Tagging</h3>
+                <p class="text-slate-400 leading-relaxed text-base">Each transaction is matched against HMRC/IRS categories with AI confidence scores. Every deduction captured, every time.</p>
+            </div>
+            <div class="bg-card border border-slate-800 p-8 rounded-2xl hover:border-teal/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,212,184,0.05)] group reveal" style="transition-delay: 200ms;">
+                <div class="mb-6 bg-navy w-14 h-14 rounded-xl flex items-center justify-center border border-slate-700 group-hover:border-teal/50 group-hover:shadow-[0_0_15px_rgba(0,212,184,0.2)] transition-all">
+                    <svg class="w-7 h-7 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-display font-bold text-white mb-3">Real-Time Tax Reserve</h3>
+                <p class="text-slate-400 leading-relaxed text-base">When income hits, the AI instantly calculates your exact tax liability based on YTD earnings and current tax brackets.</p>
+            </div>
+            <div class="bg-card border border-slate-800 p-8 rounded-2xl hover:border-gold/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(240,165,0,0.05)] group reveal" style="transition-delay: 300ms;">
+                <div class="mb-6 bg-navy w-14 h-14 rounded-xl flex items-center justify-center border border-slate-700 group-hover:border-gold/50 group-hover:shadow-[0_0_15px_rgba(240,165,0,0.2)] transition-all">
+                    <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-display font-bold text-white mb-3">Anti-Embezzlement Shield</h3>
+                <p class="text-slate-400 leading-relaxed text-base">Real-time pattern analysis detects duplicate payments, round-number withdrawals, and vendor anomalies instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="py-24 bg-card border-y border-slate-800 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <h2 class="font-display text-3xl md:text-5xl font-bold text-white text-center mb-20">Set up in 4 minutes.<br/>Run on autopilot forever.</h2>
+            
+            <div class="grid md:grid-cols-4 gap-12 md:gap-8 text-center relative">
+                <div class="hidden md:block absolute top-[3rem] left-[12%] right-[12%] h-[2px] bg-slate-800 border-dashed border-t-2 border-slate-700"></div>
+                
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-2xl bg-navy border-2 border-slate-700 flex items-center justify-center mb-6 text-3xl font-display font-bold text-teal shadow-[0_0_20px_rgba(0,0,0,0.5)]">01</div>
+                    <h4 class="text-xl font-bold text-white mb-3">Connect</h4>
+                    <p class="text-base text-slate-400">Link your bank, processors, and cards with read-only access.</p>
+                </div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-2xl bg-navy border-2 border-slate-700 flex items-center justify-center mb-6 text-3xl font-display font-bold text-teal shadow-[0_0_20px_rgba(0,0,0,0.5)]">02</div>
+                    <h4 class="text-xl font-bold text-white mb-3">AI Scans</h4>
+                    <p class="text-base text-slate-400">Transactions are categorized and ranked within seconds.</p>
+                </div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-2xl bg-navy border-2 border-slate-700 flex items-center justify-center mb-6 text-3xl font-display font-bold text-teal shadow-[0_0_20px_rgba(0,0,0,0.5)]">03</div>
+                    <h4 class="text-xl font-bold text-white mb-3">Know Your Number</h4>
+                    <p class="text-base text-slate-400">See exactly what to set aside for taxes instantly.</p>
+                </div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-2xl bg-navy border-2 border-slate-700 flex items-center justify-center mb-6 text-3xl font-display font-bold text-teal shadow-[0_0_20px_rgba(0,0,0,0.5)]">04</div>
+                    <h4 class="text-xl font-bold text-white mb-3">Act on Insights</h4>
+                    <p class="text-base text-slate-400">Get clean dashboards, digests, and anomaly alerts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-3xl md:text-5xl font-bold text-white mb-6">Pricing that makes sense.</h2>
+            <p class="text-slate-400 text-lg">Join the waitlist today to lock in early-adopter pricing for life.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="bg-card border border-slate-800 p-10 rounded-3xl reveal">
+                <h3 class="text-2xl font-bold text-white mb-2">Solo</h3>
+                <div class="flex items-baseline gap-2 mb-8">
+                    <span class="text-5xl font-display font-bold text-white">£19</span>
+                    <span class="text-slate-400 text-lg">/mo</span>
+                </div>
+                <ul class="space-y-5 mb-10">
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        1 bank connection
+                    </li>
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        500 transactions/mo
+                    </li>
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        Tax reserve calculator
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="bg-navy border-2 border-teal p-10 rounded-3xl relative shadow-[0_0_40px_rgba(0,212,184,0.15)] reveal" style="transition-delay: 150ms;">
+                <div class="absolute -top-4 right-10 bg-teal text-navy text-sm font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg shadow-teal/30">
+                    Most Popular
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Pro</h3>
+                <div class="flex items-baseline gap-2 mb-8">
+                    <span class="text-5xl font-display font-bold text-teal drop-shadow-[0_0_10px_rgba(0,212,184,0.3)]">£39</span>
+                    <span class="text-slate-400 text-lg">/mo</span>
+                </div>
+                <ul class="space-y-5 mb-10">
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        Unlimited connections
+                    </li>
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        Full spending intelligence
+                    </li>
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        Anti-embezzlement shield
+                    </li>
+                    <li class="flex items-center gap-4 text-slate-300 text-lg">
+                        <svg class="w-6 h-6 text-teal flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                        HMRC/IRS export-ready
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="waitlist" class="py-32 bg-teal text-navy relative overflow-hidden reveal">
+        <div class="absolute inset-0 opacity-10">
+            <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40L40 0H20L0 20M40 40V20L20 40" stroke="currentColor" stroke-width="2" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/></svg>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-4 text-center relative z-10">
+            <h2 class="font-display text-4xl md:text-6xl font-bold mb-8 tracking-tight">Know your money.<br/>Keep more of it.</h2>
+            <p class="text-xl font-medium mb-12 opacity-80 max-w-2xl mx-auto">
+                We are onboarding the first 500 users. Drop your email to get early access and lifetime locked pricing.
+            </p>
+            <form class="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto" onsubmit="event.preventDefault(); alert('Thanks! Your spot on the waitlist is secured.');">
+                <input 
+                    type="email" 
+                    placeholder="name@yourbusiness.com" 
+                    class="flex-1 px-6 py-4 rounded-xl bg-white text-navy font-medium text-lg border-none focus:outline-none focus:ring-4 focus:ring-navy/20 shadow-xl placeholder:text-gray-400"
+                    required
+                />
+                <button type="submit" class="bg-navy text-white px-10 py-4 rounded-xl font-bold text-lg hover:bg-black transition-colors whitespace-nowrap shadow-xl">
+                    Get Access
+                </button>
+            </form>
+            <p class="mt-6 text-sm font-semibold opacity-70">No spam. Unsubscribe anytime.</p>
+        </div>
+    </section>
+
+    <footer class="bg-navy py-12 border-t border-slate-800 text-center text-slate-500 text-sm">
+        <p class="mb-4">ClearLedger AI provides financial categorization for informational purposes. Not a licensed tax advisor.</p>
+        <p>© 2026 ClearLedger AI. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const iconMenu = document.getElementById('menu-icon');
+        const iconClose = document.getElementById('close-icon');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            iconMenu.classList.toggle('hidden');
+            iconClose.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+                iconMenu.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            });
+        });
+
+        // Scroll Reveal Animation Engine (Intersection Observer)
+        document.addEventListener("DOMContentLoaded", () => {
+            const reveals = document.querySelectorAll(".reveal");
+            
+            const revealOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target); // Run once
+                });
+            }, revealOptions);
+
+            reveals.forEach(reveal => {
+                revealOnScroll.observe(reveal);
+            });
+        });
+    </script>
+</body>
+</html>
